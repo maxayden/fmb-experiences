@@ -39,3 +39,4 @@ Variables d'environnement :
 Si l'API échoue, le formulaire bascule sur Formspree (`mgavrezp`) avec le sujet « Nouveau lead — Activités & Events 2027 ».
 
 En ligne : https://fmb-experiences.vercel.app
+Leads : Notion > Francorchamps Motors Edition > Leads Event
