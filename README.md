@@ -37,6 +37,3 @@ Variables d'environnement :
 - `NOTION_DATABASE_ID` = `42a27c7708ae8113b5e8d3f710062805`
 
 Si l'API échoue, le formulaire bascule sur Formspree (`mgavrezp`) avec le sujet « Nouveau lead — Activités & Events 2027 ».
-
-En ligne : https://fmb-experiences.vercel.app
-Leads : Notion > Francorchamps Motors Edition > Leads Event
