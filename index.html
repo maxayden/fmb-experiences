@@ -399,7 +399,7 @@
     { id:"Monterey Car Week", title:"Monterey Car Week", days:"12–15",
       fr:{ month:"août 2027" }, nl:{ month:"aug. 2027" } },
     { id:"Bricchi e Ciabòt", title:"Bricchi e Ciabòt", days:"30.09–03.10",
-      fr:{ month:"sept.–oct. 2027" }, nl:{ month:"sept.–okt. 2027" } }
+      fr:{ month:"sept.–oct. 2027", tag:"GT Tour multimarques" }, nl:{ month:"sept.–okt. 2027", tag:"Multimerk GT-tour" } }
   ];
 
   var T = {
@@ -517,6 +517,7 @@
       date.appendChild(el("span", "ev-days", ev.days));
       date.appendChild(el("span", "ev-month", L.month));
       var body = el("span");
+      if (L.tag) body.appendChild(el("span", "tag", L.tag));
       body.appendChild(el("span", "card-title", ev.title));
       wrap.appendChild(date); wrap.appendChild(body);
       b.appendChild(wrap);
