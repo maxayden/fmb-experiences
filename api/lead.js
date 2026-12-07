@@ -12,7 +12,7 @@ const EVENTS = [
   "Bricchi e Ciabòt"
 ];
 
-const SOURCES = ["Mérode 03.12.2026", "Site web"];
+const DEALERS = ["Francorchamps Motors Luxembourg", "Francorchamps Motors Brussels"];
 
 const clip =(value, max) => String(value ?? "").trim().slice(0, max);
 const text = (s) => [{ type: "text", text: { content: s } }];
@@ -44,6 +44,9 @@ module.exports = async (req, res) => {
   const message = clip(b.message, 2000);
   const activities = pick(b.activities, ACTIVITIES);
   const events = pick(b.events, EVENTS);
+  const dealer = DEALERS.includes(b.dealer) ? b.dealer : "";
+  // Source libre (paramètre ?src= du QR code de chaque event), sinon « Site web ».
+  const source = clip(b.source, 60).replace(/[^\p{L}\p{N} .\-_\/]/gu, "") || "Site web";
 
   const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
   if (!firstName || !lastName || !emailOk || !phone || activities.length + events.length === 0) {
@@ -58,19 +61,31 @@ module.exports = async (req, res) => {
     "Email": { email },
     "Téléphone": { phone_number: phone },
     "Langue": { select: { name: b.lang === "nl" ? "NL" : "FR" } },
-    "Source": { select: { name: SOURCES.includes(b.source) ? b.source : "Site web" } },
+    "Source": { select: { name: source } },
     "Message": { rich_text: text(message) }
   };
 
-  const r = await fetch("https://api.notion.com/v1/pages", {
+  if (dealer) properties["Concession"] = { select: { name: dealer } };
+
+  const send = (props) => fetch("https://api.notion.com/v1/pages", {
     method: "POST",
     headers: {
       "Authorization": `Bearer ${NOTION_TOKEN}`,
       "Notion-Version": "2022-06-28",
       "Content-Type": "application/json"
     },
-    body: JSON.stringify({ parent: { database_id: NOTION_DATABASE_ID }, properties })
+    body: JSON.stringify({ parent: { database_id: NOTION_DATABASE_ID }, properties: props })
   });
+
+  let r = await send(properties);
+  // Si la colonne « Concession » n'existe pas encore dans Notion, le lead n'est pas perdu :
+  // la concession est ajoutée en tête du message.
+  if (r.status === 400 && dealer) {
+    console.error("Notion a refusé la colonne Concession", await r.text());
+    const { Concession, ...rest } = properties;
+    rest["Message"] = { rich_text: text(`[${dealer}] ${message}`.trim().slice(0, 2000)) };
+    r = await send(rest);
+  }
 
   if (!r.ok) {
     console.error("Notion error", r.status, await r.text());
