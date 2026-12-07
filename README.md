@@ -16,11 +16,18 @@ Le visiteur coche les activités pilotage et/ou les events 2027 qui l'intéresse
 Pour ajouter / renommer une activité ou un event : modifier `ACTIVITIES` / `EVENTS` dans `index.html`
 **et** dans `api/lead.js`, et ajouter l'option correspondante dans Notion (le libellé doit être identique).
 
-## Event Mérode — 03.12.2026
-La page d'accueil souhaite la bienvenue aux invités du Mérode (FR + NL).
-Le QR code doit pointer vers `https://<domaine>/?src=merode` : les leads arrivent alors dans Notion
-avec Source = « Mérode 03.12.2026 » (sans le paramètre : « Site web »).
-Pour un autre event : ajouter une entrée dans `SOURCES` (index.html), dans `SOURCES` (api/lead.js) et l'option dans Notion.
+## Parcours
+Langue (FR / NL) → concession (Francorchamps Motors Luxembourg ou Brussels) → sélection + coordonnées → merci.
+Les cartes affichent uniquement les titres (activités) et les titres + dates (events).
+
+## Un site pour tous les events
+Chaque event a son propre QR code : `https://<domaine>/?src=<nom-de-l-event>` (ex. `?src=Autoworld 18.12`).
+Le lead arrive dans Notion avec Source = ce nom (sans paramètre : « Site web »). L'option est créée
+automatiquement dans Notion, rien à modifier dans le code.
+
+## Concession
+Ajouter dans Notion une colonne **Concession** de type *Select* (options : Francorchamps Motors Luxembourg,
+Francorchamps Motors Brussels). Tant qu'elle n'existe pas, la concession est écrite en tête du Message.
 
 ## Notion
 Base dédiée : **Leads Activités & Events 2027** (dans *Francorchamps Motors*)
