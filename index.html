@@ -174,6 +174,13 @@
   .card[aria-pressed="true"] .tick{ background:var(--accent); border-color:var(--accent); }
   .card[aria-pressed="true"] .tick svg{ opacity:1; }
 
+  .corso-sub{ margin-top:14px; border:1px solid var(--line); border-radius:18px; padding:16px 18px; background:var(--surface); }
+  .corso-label{ font-size:.76rem; font-weight:600; letter-spacing:.03em; color:var(--muted); margin-bottom:10px; }
+  .corso-pills{ display:flex; flex-wrap:wrap; gap:8px; }
+  .pill{ appearance:none; cursor:pointer; border:1px solid var(--line); background:var(--paper); color:var(--ink); border-radius:999px; padding:8px 14px; font-size:.84rem; font-weight:600; transition:border-color .15s ease, background .15s ease, color .15s ease; }
+  .pill:hover{ border-color:color-mix(in srgb, var(--accent) 55%, var(--line)); }
+  .pill[aria-pressed="true"]{ background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
+  .pill:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
   .act-num{ font-size:.7rem; font-weight:700; letter-spacing:.12em; color:var(--accent); }
   .card-title{ display:block; font-size:1.08rem; font-weight:700; letter-spacing:-.005em; margin-top:10px; }
   .card-desc{ display:block; color:var(--muted); font-size:.86rem; line-height:1.5; margin-top:8px; }
@@ -325,6 +332,10 @@
         <div class="section-label" data-i18n="secActivities"></div>
         <p class="section-sub" data-i18n="secActivitiesSub"></p>
         <div class="grid-act" id="activities"></div>
+        <div class="corso-sub" id="corsoSub" hidden>
+          <div class="corso-label" data-i18n="corsoLabel"></div>
+          <div class="corso-pills" id="corsoPills"></div>
+        </div>
 
         <div class="divider"></div>
 
@@ -455,7 +466,8 @@
       dealerLuxSub: "Luxembourg",
       dealerBruSub: "Bruxelles",
       dealerBack: "← Changer de langue",
-      foot: "Concessionnaire Officiel Ferrari"
+      foot: "Concessionnaire Officiel Ferrari",
+      corsoLabel: "Corso Pilota : choisissez votre formule (facultatif)"
     },
     nl: {
       eyebrow: "Francorchamps Motors Experience",
@@ -491,7 +503,8 @@
       dealerLuxSub: "Luxemburg",
       dealerBruSub: "Brussel",
       dealerBack: "← Taal wijzigen",
-      foot: "Officiële Ferrari Dealer"
+      foot: "Officiële Ferrari Dealer",
+      corsoLabel: "Corso Pilota: kies uw formule (optioneel)"
     },
     en: {
       eyebrow: "Francorchamps Motors Experience",
@@ -527,11 +540,13 @@
       dealerLuxSub: "Luxembourg",
       dealerBruSub: "Brussels",
       dealerBack: "← Change language",
-      foot: "Official Ferrari Dealer"
+      foot: "Official Ferrari Dealer",
+      corsoLabel: "Corso Pilota: choose your programme (optional)"
     }
   };
 
-  var state = { lang:"fr", dealer:"", activities:[], events:[] };
+  var CORSO = ["On Ice", "Classiche", "Sport", "Evoluzione", "Race", "Personal Coaching"];
+  var state = { lang:"fr", dealer:"", activities:[], events:[], corso:[] };
 
   var $ = function(id){ return document.getElementById(id); };
   var gate = $("gate"), dealer = $("dealer"), app = $("app"), thanks = $("thanks");
@@ -550,6 +565,7 @@
       var arr = state[list], i = arr.indexOf(id);
       if (i > -1) arr.splice(i, 1); else arr.push(id);
       b.setAttribute("aria-pressed", String(i === -1));
+      if (id === "Corso Pilota") { if (i > -1) state.corso = []; renderCorso(); }
       renderSelection(); validate();
     });
     var tick = el("span", "tick"); tick.innerHTML = TICK; b.appendChild(tick);
@@ -582,12 +598,36 @@
     });
   }
 
+  // Sous-formules du Corso Pilota : visibles seulement quand Corso Pilota est coché.
+  function renderCorso(){
+    var on = state.activities.indexOf("Corso Pilota") > -1;
+    $("corsoSub").hidden = !on;
+    var wrap = $("corsoPills");
+    wrap.innerHTML = "";
+    if (!on) return;
+    CORSO.forEach(function(name){
+      var p = el("button", "pill", name); p.type = "button";
+      p.setAttribute("aria-pressed", String(state.corso.indexOf(name) > -1));
+      p.addEventListener("click", function(){
+        var i = state.corso.indexOf(name);
+        if (i > -1) state.corso.splice(i, 1); else state.corso.push(name);
+        p.setAttribute("aria-pressed", String(i === -1));
+        renderSelection();
+      });
+      wrap.appendChild(p);
+    });
+  }
+  function corsoOrdered(){ return CORSO.filter(function(c){ return state.corso.indexOf(c) > -1; }); }
+  function activityLabel(a){
+    return (a === "Corso Pilota" && state.corso.length) ? a + " · " + corsoOrdered().join(", ") : a;
+  }
+
   function selectedLabels(){ return state.activities.concat(state.events); }
 
   function renderSelection(){
     var all = selectedLabels();
     chips.innerHTML = "";
-    all.forEach(function(v){ chips.appendChild(el("div", "chip", v)); });
+    state.activities.map(activityLabel).concat(state.events).forEach(function(v){ chips.appendChild(el("div", "chip", v)); });
     emptyNote.hidden = all.length > 0;
     tbCount.hidden = all.length === 0;
     tbCount.textContent = t("count").replace("{n}", all.length);
@@ -601,6 +641,7 @@
     $("tb-nl").classList.toggle("on", state.lang === "nl");
     $("tb-en").classList.toggle("on", state.lang === "en");
     renderCards();
+    renderCorso();
     renderSelection();
   }
 
@@ -658,6 +699,7 @@
       phone: phone.value.trim(),
       message: message.value.trim(),
       activities: state.activities.slice(),
+      corso: state.activities.indexOf("Corso Pilota") > -1 ? corsoOrdered() : [],
       events: state.events.slice(),
       lang: state.lang,
       dealer: state.dealer,
@@ -670,6 +712,7 @@
     fd.append("Email", data.email);
     fd.append("Téléphone / Telefoon", data.phone);
     fd.append("Activités / Activiteiten", data.activities.join(", "));
+    fd.append("Corso Pilota", data.corso.join(", "));
     fd.append("Events 2027", data.events.join(", "));
     fd.append("Message / Bericht", data.message);
     fd.append("Langue / Taal / Language", data.lang);
@@ -714,7 +757,7 @@
     applyLang();
     var recap = $("thanksRecap");
     recap.innerHTML = "";
-    if (data.activities.length) recap.appendChild(row(t("recapActivities"), data.activities.join(" · ")));
+    if (data.activities.length) recap.appendChild(row(t("recapActivities"), data.activities.map(function(a){ return (a === "Corso Pilota" && data.corso.length) ? a + " (" + data.corso.join(", ") + ")" : a; }).join(" · ")));
     if (data.events.length) recap.appendChild(row(t("recapEvents"), data.events.join(" · ")));
     recap.appendChild(row(t("recapDealer"), data.dealer));
     recap.appendChild(row(t("recapName"), data.firstName + " " + data.lastName));
@@ -722,14 +765,14 @@
   }
 
   $("restart").addEventListener("click", function(){
-    state.activities = []; state.events = []; state.dealer = "";
+    state.activities = []; state.events = []; state.corso = []; state.dealer = "";
     [firstName, lastName, email, phone, message].forEach(function(e){ e.value = ""; });
     submitBtn.textContent = t("btnSubmit");
     submitBtn.disabled = true;
     errorBox.hidden = true;
     thanks.hidden = true;
     gate.style.display = "flex";
-    renderCards(); renderSelection();
+    renderCards(); renderCorso(); renderSelection();
     window.scrollTo(0,0);
   });
 
