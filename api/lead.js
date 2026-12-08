@@ -60,7 +60,7 @@ module.exports = async (req, res) => {
     "Events 2027": { multi_select: events.map((name) => ({ name })) },
     "Email": { email },
     "Téléphone": { phone_number: phone },
-    "Langue": { select: { name: b.lang === "nl" ? "NL" : "FR" } },
+    "Langue": { select: { name: b.lang === "nl" ? "NL" : b.lang === "en" ? "EN" : "FR" } },
     "Source": { select: { name: source } },
     "Message": { rich_text: text(message) }
   };
