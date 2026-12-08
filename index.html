@@ -187,6 +187,7 @@
   .ev-days{ font-size:1.5rem; font-weight:700; letter-spacing:-.02em; line-height:1.1; font-variant-numeric:tabular-nums; }
   .ev-month{ font-size:.72rem; font-weight:600; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
   .ev .card-title{ margin-top:6px; }
+  .ev-line{ display:block; margin-top:4px; font-size:.88rem; line-height:1.4; color:var(--muted); }
   .tag{
     display:inline-flex; align-items:center; gap:6px; font-size:.68rem; font-weight:700; letter-spacing:.08em;
     text-transform:uppercase; color:var(--muted);
@@ -398,15 +399,25 @@
 
   var EVENTS = [
     { id:"Villa d'Este / FuoriConcorso", title:"Villa d'Este / FuoriConcorso", days:"21–23",
-      fr:{ month:"mai 2027" }, nl:{ month:"mei 2027" }, en:{ month:"May 2027" } },
+      fr:{ month:"mai 2027", line:"L'élégance automobile au bord du lac de Côme" },
+      nl:{ month:"mei 2027", line:"Automobiele elegantie aan het Comomeer" },
+      en:{ month:"May 2027", line:"Automotive elegance on the shores of Lake Como" } },
     { id:"1000 Miglia Centenary", title:"1000 Miglia Centenary", days:"24–29",
-      fr:{ month:"mai 2027" }, nl:{ month:"mei 2027" }, en:{ month:"May 2027" } },
+      fr:{ month:"mai 2027", line:"Le centenaire de la plus belle course du monde" },
+      nl:{ month:"mei 2027", line:"Honderd jaar van de mooiste race ter wereld" },
+      en:{ month:"May 2027", line:"The centenary of the most beautiful race in the world" } },
     { id:"Casa Maria Luigia", title:"Casa Francorchamps Motors × Casa Maria Luigia", days:"18–20",
-      fr:{ month:"juin 2027" }, nl:{ month:"juni 2027" }, en:{ month:"June 2027" } },
+      fr:{ month:"juin 2027", line:"Célébrer les 80 ans de Ferrari à nos côtés" },
+      nl:{ month:"juni 2027", line:"Vier 80 jaar Ferrari samen met ons" },
+      en:{ month:"June 2027", line:"Celebrate Ferrari's 80th anniversary with us" } },
     { id:"Monterey Car Week", title:"Monterey Car Week", days:"12–15",
-      fr:{ month:"août 2027" }, nl:{ month:"aug. 2027" }, en:{ month:"Aug. 2027" } },
+      fr:{ month:"août 2027", line:"Une semaine au cœur de la culture automobile californienne" },
+      nl:{ month:"aug. 2027", line:"Een week in het hart van de Californische autocultuur" },
+      en:{ month:"Aug. 2027", line:"A week at the heart of California's car culture" } },
     { id:"Bricchi e Ciabòt", title:"Bricchi e Ciabòt", days:"30.09–03.10",
-      fr:{ month:"sept.–oct. 2027", tag:"GT Tour multimarques" }, nl:{ month:"sept.–okt. 2027", tag:"Multimerk GT-tour" }, en:{ month:"Sept.–Oct. 2027", tag:"Multi-brand GT Tour" } }
+      fr:{ month:"sept.–oct. 2027", tag:"GT Tour multimarques", line:"Les routes des Langhe, entre collines et vignobles" },
+      nl:{ month:"sept.–okt. 2027", tag:"Multimerk GT-tour", line:"De wegen van de Langhe, tussen heuvels en wijngaarden" },
+      en:{ month:"Sept.–Oct. 2027", tag:"Multi-brand GT Tour", line:"The roads of the Langhe, among hills and vineyards" } }
   ];
 
   var T = {
@@ -564,6 +575,7 @@
       var body = el("span");
       if (L.tag) body.appendChild(el("span", "tag", L.tag));
       body.appendChild(el("span", "card-title", ev.title));
+      if (L.line) body.appendChild(el("span", "ev-line", L.line));
       wrap.appendChild(date); wrap.appendChild(body);
       b.appendChild(wrap);
       evWrap.appendChild(b);
