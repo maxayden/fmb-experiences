@@ -1,6 +1,6 @@
-# Activités & Events 2027 — Francorchamps Motors
+# Francorchamps Motors Experience
 
-Site de génération de leads (FR / NL), même DA que « Ferrari During Winter » et « Volants Rétrofit ».
+Site de génération de leads (FR / NL / EN), même DA que « Ferrari During Winter » et « Volants Rétrofit ».
 Le visiteur coche les activités pilotage et/ou les events 2027 qui l'intéressent, laisse ses coordonnées, et le lead arrive dans Notion.
 
 ## Fichiers
@@ -17,7 +17,7 @@ Pour ajouter / renommer une activité ou un event : modifier `ACTIVITIES` / `EVE
 **et** dans `api/lead.js`, et ajouter l'option correspondante dans Notion (le libellé doit être identique).
 
 ## Parcours
-Langue (FR / NL) → concession (Francorchamps Motors Luxembourg ou Brussels) → sélection + coordonnées → merci.
+Langue (FR / NL / EN) → concession (Francorchamps Motors Luxembourg ou Brussels) → sélection + coordonnées → merci.
 Les cartes affichent uniquement les titres (activités) et les titres + dates (events).
 
 ## Un site pour tous les events
@@ -34,7 +34,7 @@ Base dédiée : **Leads Activités & Events 2027** (dans *Francorchamps Motors*)
 https://app.notion.com/p/42a27c7708ae8113b5e8d3f710062805
 
 Colonnes : Client, Statut (Nouveau / Contacté / Intéressé / Inscrit / Pas intéressé), Activités, Events 2027,
-Email, Téléphone, Langue, Message, Reçu le.
+Email, Téléphone, Langue (FR / NL / EN), Message, Reçu le.
 
 ⚠️ Connecter l'intégration Notion à cette base : ouvrir la base → ••• → Connexions → ajouter l'intégration.
 
