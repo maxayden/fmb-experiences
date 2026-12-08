@@ -4,6 +4,7 @@
 //   NOTION_DATABASE_ID  42a27c7708ae8113b5e8d3f710062805
 
 const ACTIVITIES = ["Corso Pilota", "Club Challenge", "Club Competizioni GT"];
+const CORSO = ["On Ice", "Classiche", "Sport", "Evoluzione", "Race", "Personal Coaching"];
 const EVENTS = [
   "Villa d'Este / FuoriConcorso",
   "1000 Miglia Centenary",
@@ -44,6 +45,7 @@ module.exports = async (req, res) => {
   const message = clip(b.message, 2000);
   const activities = pick(b.activities, ACTIVITIES);
   const events = pick(b.events, EVENTS);
+  const corso = activities.includes("Corso Pilota") ? pick(b.corso, CORSO) : [];
   const dealer = DEALERS.includes(b.dealer) ? b.dealer : "";
   // Source libre (paramètre ?src= du QR code de chaque event), sinon « Site web ».
   const source = clip(b.source, 60).replace(/[^\p{L}\p{N} .\-_\/]/gu, "") || "Site web";
@@ -66,6 +68,7 @@ module.exports = async (req, res) => {
   };
 
   if (dealer) properties["Concession"] = { select: { name: dealer } };
+  if (corso.length) properties["Corso Pilota"] = { multi_select: corso.map((name) => ({ name })) };
 
   const send = (props) => fetch("https://api.notion.com/v1/pages", {
     method: "POST",
